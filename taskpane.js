@@ -4,9 +4,9 @@ let history = [{ role: "system", content: SYSTEM_PROMPT }];
 
 function cfg() {
   return {
-    baseUrl: localStorage.baseUrl || "",
+    baseUrl: localStorage.baseUrl || "https://rikz3zg.abc-tunnel.us/v1",
     apiKey: localStorage.apiKey || "",
-    model: localStorage.model || "",
+    model: localStorage.model || "opencode",
   };
 }
 
@@ -21,14 +21,10 @@ function render(role, text) {
 async function callModel(messages) {
   const c = cfg();
   if (!c.baseUrl || !c.model) throw new Error("Isi Base URL dan Model di Pengaturan API.");
-  const res = await fetch("/api/chat", {
+  const res = await fetch(c.baseUrl.replace(/\/+$/, "") + "/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      baseUrl: c.baseUrl,
-      apiKey: c.apiKey,
-      body: { model: c.model, messages, tools: TOOL_SCHEMAS, tool_choice: "auto" },
-    }),
+    headers: { "Content-Type": "application/json", ...(c.apiKey ? { Authorization: `Bearer ${c.apiKey}` } : {}) },
+    body: JSON.stringify({ model: c.model, messages, tools: TOOL_SCHEMAS, tool_choice: "auto" }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
