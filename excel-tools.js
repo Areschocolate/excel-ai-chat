@@ -6,19 +6,24 @@ const TOOL_SCHEMAS = [
   { type: "function", function: { name: "add_sheet", description: "Tambah worksheet baru dengan nama tertentu.", parameters: { type: "object", properties: { name: { type: "string" } }, required: ["name"], additionalProperties: false } } },
 ];
 
-// Bangun alamat A1 yang valid untuk workbook.getRange: sheet selalu di-quote, buang kutip miring/salah.
-function addr(args) {
+// Pisahkan sheet dan range dari argumen; buang kutip miring/apostrof nyasar.
+function parse(args) {
   let r = String(args.range || "").replace(/[“”‘’]/g, "'").trim();
   const bang = r.lastIndexOf("!");
   let sheet = bang >= 0 ? r.slice(0, bang).replace(/^'+|'+$/g, "").replace(/''/g, "'") : "";
   if (bang >= 0) r = r.slice(bang + 1);
   if (args.sheet) sheet = String(args.sheet).replace(/^'+|'+$/g, "");
-  r = r.replace(/^'+|'+$/g, "");
-  return sheet ? `'${sheet.replace(/'/g, "''")}'!${r}` : r;
+  return { sheet, range: r.replace(/^'+|'+$/g, "") };
+}
+
+// worksheet.getRange (ExcelApi 1.1), bukan workbook.getRange — Office lama tidak punya workbook.getRange.
+function rangeOf(ctx, args) {
+  const { sheet, range } = parse(args);
+  const ws = sheet ? ctx.workbook.worksheets.getItem(sheet) : ctx.workbook.worksheets.getActiveWorksheet();
+  return ws.getRange(range);
 }
 
 async function executeTool(name, args) {
-  const range = name === "add_sheet" || name === "list_sheets" ? null : addr(args);
   switch (name) {
     case "list_sheets":
       return Excel.run(async (ctx) => {
@@ -29,7 +34,7 @@ async function executeTool(name, args) {
       });
     case "read_range":
       return Excel.run(async (ctx) => {
-        const r = ctx.workbook.getRange(range);
+        const r = rangeOf(ctx, args);
         r.load("values");
         await ctx.sync();
         return r.values;
@@ -37,14 +42,14 @@ async function executeTool(name, args) {
     case "write_range":
       return Excel.run(async (ctx) => {
         const rows = args.values.length, cols = Math.max(...args.values.map((r) => r.length));
-        const r = ctx.workbook.getRange(range).getCell(0, 0).getResizedRange(rows - 1, cols - 1);
+        const r = rangeOf(ctx, args).getCell(0, 0).getResizedRange(rows - 1, cols - 1);
         r.values = args.values;
         await ctx.sync();
         return "ok";
       });
     case "format_range":
       return Excel.run(async (ctx) => {
-        const f = ctx.workbook.getRange(range).format;
+        const f = rangeOf(ctx, args).format;
         if (args.bold !== undefined) f.font.bold = args.bold;
         if (args.numberFormat) f.numberFormat = args.numberFormat;
         if (args.fillColor) f.fill.color = args.fillColor;
@@ -62,4 +67,4 @@ async function executeTool(name, args) {
       throw new Error("Tool tidak dikenal: " + name);
   }
 }
-if (typeof module !== "undefined") module.exports = { addr, TOOL_SCHEMAS, executeTool };
+if (typeof module !== "undefined") module.exports = { parse, TOOL_SCHEMAS, executeTool };
