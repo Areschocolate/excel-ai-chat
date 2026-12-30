@@ -1,0 +1,68 @@
+const $ = (id) => document.getElementById(id);
+const SYSTEM_PROMPT = "Kamu asisten Excel. Jawab singkat dalam bahasa Indonesia. Gunakan tools untuk membaca/menulis workbook; selalu pakai notasi A1. Tulis header tabel bold. Setelah selesai, jelaskan singkat apa yang diubah.";
+let history = [{ role: "system", content: SYSTEM_PROMPT }];
+
+function cfg() {
+  return {
+    baseUrl: localStorage.baseUrl || "",
+    apiKey: localStorage.apiKey || "",
+    model: localStorage.model || "",
+  };
+}
+
+function render(role, text) {
+  const d = document.createElement("div");
+  d.className = "msg " + role;
+  d.textContent = text;
+  $("log").appendChild(d);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+async function callModel(messages) {
+  const c = cfg();
+  if (!c.baseUrl || !c.model) throw new Error("Isi Base URL dan Model di Pengaturan API.");
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      baseUrl: c.baseUrl,
+      apiKey: c.apiKey,
+      body: { model: c.model, messages, tools: TOOL_SCHEMAS, tool_choice: "auto" },
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
+  if (!data.choices || !data.choices[0]) throw new Error("Respons API tidak berisi choices");
+  return data.choices[0].message;
+}
+
+Office.onReady(() => {
+  const c = cfg();
+  $("baseUrl").value = c.baseUrl;
+  $("apiKey").value = c.apiKey;
+  $("model").value = c.model;
+  $("save").onclick = () => {
+    localStorage.baseUrl = $("baseUrl").value.trim();
+    localStorage.apiKey = $("apiKey").value.trim();
+    localStorage.model = $("model").value.trim();
+    render("tool", "Pengaturan disimpan.");
+  };
+  $("form").onsubmit = async (e) => {
+    e.preventDefault();
+    const text = $("input").value.trim();
+    if (!text) return;
+    $("input").value = "";
+    render("user", text);
+    history.push({ role: "user", content: text });
+    try {
+      const out = await runAgent({
+        messages: history,
+        callModel,
+        executeTool: async (name, args) => { render("tool", `🔧 ${name} ${JSON.stringify(args)}`); return executeTool(name, args); },
+      });
+      render("assistant", out);
+    } catch (err) {
+      render("tool", "Error: " + ((err && err.message) || err));
+    }
+  };
+});

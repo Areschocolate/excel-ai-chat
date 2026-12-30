@@ -1,0 +1,10 @@
+body { font: 13px system-ui, sans-serif; margin: 0; padding: 8px; display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; }
+#settings label { display: block; margin: 4px 0; }
+#settings input { width: 100%; box-sizing: border-box; }
+#log { flex: 1; overflow-y: auto; margin: 8px 0; }
+.msg { margin: 4px 0; padding: 4px 6px; border-radius: 4px; white-space: pre-wrap; }
+.user { background: #e8f0fe; }
+.assistant { background: #f1f3f4; }
+.tool { color: #666; font-size: 11px; }
+#form { display: flex; gap: 4px; }
+#input { flex: 1; }
