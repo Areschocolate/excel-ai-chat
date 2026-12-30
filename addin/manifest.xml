@@ -8,17 +8,17 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Excel AI Chat"/>
   <Description DefaultValue="Chat AI untuk mengelola Excel via API OpenAI-compatible."/>
-  <IconUrl DefaultValue="https://TUNNEL_HOST/assets/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://TUNNEL_HOST/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="https://TUNNEL_HOST/taskpane.html"/>
+  <IconUrl DefaultValue="https://areschocolate.github.io/excel-ai-chat/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://areschocolate.github.io/excel-ai-chat/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://areschocolate.github.io/excel-ai-chat/taskpane.html"/>
   <AppDomains>
-    <AppDomain>https://TUNNEL_HOST</AppDomain>
+    <AppDomain>https://areschocolate.github.io/excel-ai-chat</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://TUNNEL_HOST/taskpane.html"/>
+    <SourceLocation DefaultValue="https://areschocolate.github.io/excel-ai-chat/taskpane.html"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
 </OfficeApp>
