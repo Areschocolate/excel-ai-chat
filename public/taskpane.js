@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const SYSTEM_PROMPT = "Kamu asisten Excel. Jawab singkat dalam bahasa Indonesia. Gunakan tools untuk membaca/menulis workbook; selalu pakai notasi A1. Tulis header tabel bold. Setelah selesai, jelaskan singkat apa yang diubah.";
+const SYSTEM_PROMPT = "Kamu asisten Excel. Jawab singkat dalam bahasa Indonesia. Gunakan tools untuk membaca/menulis workbook; selalu pakai notasi A1. Kirim nama worksheet di parameter 'sheet' dan range tanpa nama sheet (mis. sheet='MASTER FORMULA', range='A1:H40'); panggil list_sheets dulu bila belum tahu nama sheet. Cukup satu kali read_range per sheet; jangan mengulang atau memperbesar range yang sudah terbaca. Setelah data terbaca, langsung tulis hasil lalu jawab. Tulis header tabel bold. Setelah selesai, jelaskan singkat apa yang diubah.";
 let history = [{ role: "system", content: SYSTEM_PROMPT }];
 
 function cfg() {

@@ -1,4 +1,4 @@
-async function runAgent({ messages, callModel, executeTool, maxSteps = 8 }) {
+async function runAgent({ messages, callModel, executeTool, maxSteps = 20 }) {
   for (let i = 0; i < maxSteps; i++) {
     const msg = await callModel(messages);
     messages.push(msg);
