@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { runAgent } = require("../public/agent.js");
+const { runAgent } = require("../public/agent-v6.js");
 
 test("returns content when model has no tool_calls", async () => {
   const messages = [{ role: "user", content: "hi" }];

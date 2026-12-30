@@ -62,7 +62,15 @@ Office.onReady(() => {
       const out = await runAgent({
         messages: history,
         callModel,
-        executeTool: async (name, args) => { render("tool", `🔧 ${name} ${JSON.stringify(args)}`); return executeTool(name, args); },
+        executeTool: async (name, args) => {
+          render("tool", `🔧 ${name} ${JSON.stringify(args)}`);
+          try {
+            return await executeTool(name, args);
+          } catch (err) {
+            render("tool", `⚠ ${name} gagal: ${(err && err.message) || err}`);
+            throw err;
+          }
+        },
       });
       render("assistant", out);
     } catch (err) {

@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { parse } = require("../public/excel-tools.js");
+const { parse } = require("../public/excel-tools-v6.js");
 
 test("plain range, no sheet", () => {
   assert.deepEqual(parse({ range: "A1:B2" }), { sheet: "", range: "A1:B2" });
