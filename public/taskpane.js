@@ -27,7 +27,8 @@ async function callModel(messages) {
     body: JSON.stringify({ model: c.model, messages, tools: TOOL_SCHEMAS, tool_choice: "auto" }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
+  const errMsg = typeof data.error === "string" ? data.error : data.error && data.error.message;
+  if (!res.ok) throw new Error(res.status === 401 ? "API key kosong/salah — isi di Pengaturan API lalu kirim ulang. (" + (errMsg || res.status) + ")" : (errMsg || ("HTTP " + res.status)));
   if (!data.choices || !data.choices[0]) throw new Error("Respons API tidak berisi choices");
   return data.choices[0].message;
 }
@@ -43,6 +44,13 @@ Office.onReady(() => {
     localStorage.model = $("model").value.trim();
     render("tool", "Pengaturan disimpan.");
   };
+  for (const id of ["baseUrl", "apiKey", "model"]) {
+    $(id).onchange = () => {
+      localStorage[id] = $(id).value.trim();
+      render("tool", "Pengaturan disimpan.");
+    };
+  }
+  if (!c.apiKey) $("settings").open = true;
   $("form").onsubmit = async (e) => {
     e.preventDefault();
     const text = $("input").value.trim();
