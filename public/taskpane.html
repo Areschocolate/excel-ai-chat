@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <title>Excel AI Chat</title>
-  <link rel="stylesheet" href="taskpane-v6.css">
+  <link rel="stylesheet" href="taskpane-v9.css">
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <script src="llm-response.js"></script>
   <script src="agent-v8.js"></script>
   <script src="excel-tools-v8.js"></script>
-  <script src="taskpane-v8.js"></script>
+  <script src="taskpane-v9.js"></script>
 </head>
 <body>
   <details id="settings">
-    <summary>Pengaturan API (v8)</summary>
+    <summary>Pengaturan API (v9)</summary>
     <label>Base URL <input id="baseUrl" placeholder="https://9router.domainmu.com/v1"></label>
     <label>API Key <input id="apiKey" type="password" placeholder="wajib untuk akses remote"></label>
     <label>Model <input id="model" placeholder="nama model"></label>
@@ -20,8 +20,11 @@
   </details>
   <div id="log"></div>
   <form id="form">
-    <input id="input" placeholder="Perintah untuk Excel..." autocomplete="off">
-    <button>Kirim</button>
+    <textarea id="input" rows="4" placeholder="Tulis perintah untuk Excel (Enter = baris baru)..."></textarea>
+    <div class="actions">
+      <span class="hint">Ctrl+Enter untuk kirim</span>
+      <button id="send" type="submit">Kirim</button>
+    </div>
   </form>
 </body>
 </html>
