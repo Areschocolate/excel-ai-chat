@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { normArmada, classifyDelivery, aggregateSheets } = require("../public/excel-tools-v8.js");
+const { normArmada, classifyDelivery, aggregateSheets } = require("../public/excel-tools-v10.js");
 
 test("normalizes fleet plate spacing and case", () => {
   assert.equal(normArmada("W 8843DX"), "W 8843 DX");
